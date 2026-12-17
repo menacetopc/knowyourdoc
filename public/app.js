@@ -377,9 +377,17 @@ function copyText(t) {
   ta.select(); document.execCommand("copy"); ta.remove();
 }
 
+// Plain text of an HTML fragment. DOMParser documents are inert (no scripts run,
+// no resources load), so this is safe and complete, unlike regex tag stripping.
+function htmlText(html) {
+  return new DOMParser().parseFromString(String(html || ""), "text/html").body.textContent || "";
+}
+
 function downloadMd(e) {
   {
-    const fm = `---\ntitle: "${e.title.replace(/"/g, '\\"')}"\ntyp: ${e.type}\nthema: "${topicLabel(e.topic_id)}"\ntags: [${(e.tags || []).join(", ")}]\n${Object.entries(e.meta || {}).map(([k, v]) => `${k}: "${String(v).replace(/"/g, '\\"')}"`).join("\n")}\n---\n\n`;
+    // JSON.stringify yields a valid YAML double-quoted string (escapes backslashes, quotes, newlines)
+    const y = (v) => JSON.stringify(String(v ?? ""));
+    const fm = `---\ntitle: ${y(e.title)}\ntyp: ${e.type}\nthema: ${y(topicLabel(e.topic_id))}\ntags: [${(e.tags || []).map(y).join(", ")}]\n${Object.entries(e.meta || {}).map(([k, v]) => `${k}: ${y(v)}`).join("\n")}\n---\n\n`;
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([fm + e.body], { type: "text/markdown" }));
     a.download = e.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-") + ".md"; a.click();
   }
@@ -764,12 +772,12 @@ async function viewImport() {
       const base = f.name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim();
       try {
         let html = null, md = null, name = null;
-        if (/\.pdf$/i.test(f.name)) { html = await pdfToHtml(new Uint8Array(await f.arrayBuffer())); if (!html.replace(/<[^>]+>/g, "").trim()) { toast(`${f.name}: kein Text gefunden (gescannt?)`, true); continue; } }
+        if (/\.pdf$/i.test(f.name)) { html = await pdfToHtml(new Uint8Array(await f.arrayBuffer())); if (!htmlText(html).trim()) { toast(`${f.name}: kein Text gefunden (gescannt?)`, true); continue; } }
         else if (/\.docx$/i.test(f.name)) html = await docxToHtml(await f.arrayBuffer());
         else if (/\.html?$/i.test(f.name)) { const txt = await f.text(); html = txt; name = (txt.match(/<title>([^<]+)<\/title>/i) || txt.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1]; }
         else { md = await f.text(); name = (md.match(/^#\s+(.+)$/m) || [])[1]; }
         if (!name && html) name = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1];
-        name = (name || base).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+        name = htmlText(name || base).replace(/\s+/g, " ").trim();
         items.push({ src: "file", kind: f.name.split(".").pop().toUpperCase(), origin: srcName(), name, html, md, sel: true });
       } catch (e) { toast(`${f.name}: ${e.message}`, true); }
     }

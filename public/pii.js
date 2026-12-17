@@ -37,6 +37,10 @@ function luhn(num) {
 }
 
 // severity: hoch | mittel | info
+// Microsoft 365 hosts whose sub-domain names a customer tenant
+const MS_TENANT_HOSTS = ["onmicrosoft.com", "sharepoint.com", "mail.protection.outlook.com"];
+const reEscape = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export const RULES = [
   { id: "secret", label: "Passwort", severity: "hoch",
     re: /\b(passwor[dt]|kennwort|pw|pwd|pass|passphrase|psk|wlan-?key|pin)\s*[:=]\s*([^\s`'"<]{3,})/gi,
@@ -49,7 +53,8 @@ export const RULES = [
     test: (m) => !allowedDomain(m[1]) && !/^(user|benutzer|admin|name|vorname\.nachname|max\.muster)@/i.test(m[0]),
     replace: "<EMAIL>" },
   { id: "tenant", label: "Tenant-Domain", severity: "hoch",
-    re: /\b([A-Za-z0-9-]+)\.(onmicrosoft\.com|sharepoint\.com|mail\.protection\.outlook\.com)\b/gi,
+    // Scans free text for "<name>.<microsoft host>" (not a URL allow-list check)
+    re: new RegExp(String.raw`\b([A-Za-z0-9-]+)\.(` + MS_TENANT_HOSTS.map(reEscape).join("|") + String.raw`)\b`, "gi"),
     test: (m) => !/^(contoso|fabrikam|firma|tenant|kunde)$/i.test(m[1]),
     replace: "<TENANT>.$2" },
   { id: "iban", label: "IBAN", severity: "hoch",

@@ -36,9 +36,9 @@ export const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex")
 // Human friendly one-time code like "K7QD-9XMA-2HFP"
 export function setupCode() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = crypto.randomBytes(12);
   let s = "";
-  for (let i = 0; i < 12; i++) s += alphabet[bytes[i] % alphabet.length] + (i % 4 === 3 && i < 11 ? "-" : "");
+  // crypto.randomInt draws uniformly (no modulo bias)
+  for (let i = 0; i < 12; i++) s += alphabet[crypto.randomInt(alphabet.length)] + (i % 4 === 3 && i < 11 ? "-" : "");
   return s;
 }
 
@@ -102,9 +102,8 @@ export function rateLimit(key, max, windowMs) {
 export function backupCodes(n = 10) {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   return Array.from({ length: n }, () => {
-    const b = crypto.randomBytes(8);
     let s = "";
-    for (let i = 0; i < 8; i++) s += alphabet[b[i] % alphabet.length] + (i === 3 ? "-" : "");
+    for (let i = 0; i < 8; i++) s += alphabet[crypto.randomInt(alphabet.length)] + (i === 3 ? "-" : "");
     return s;
   });
 }
