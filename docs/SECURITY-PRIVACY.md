@@ -46,7 +46,7 @@ Keine Software ist dauerhaft frei von Sicherheitslücken. KnowYourDoc ist darauf
 - **Dependabot** prüft wöchentlich npm-Pakete, das Docker-Basisimage und die GitHub Actions
 - **npm audit** in jedem Build, der Build schlägt bei hohen oder kritischen Lücken fehl
 - **CodeQL** (statische Code-Analyse) bei jedem Push und wöchentlich
-- **Trivy** scannt jedes Container-Image, der Build schlägt bei behebbaren kritischen oder hohen CVEs fehl
+- **Grype** (Anchore) scannt jedes Container-Image, der Build schlägt bei behebbaren kritischen oder hohen CVEs fehl
 - **Wöchentlicher Neubau** des Images, damit Sicherheitsupdates des Basisimages ankommen
 - **SBOM** (Software-Stückliste) und **signierte Images** (cosign) auf GHCR
 - Lücken melden: siehe [SECURITY.md](../SECURITY.md)

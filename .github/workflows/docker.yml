@@ -15,7 +15,7 @@ permissions:
   contents: read
   packages: write
   id-token: write          # keyless signing with cosign
-  security-events: write   # upload of the Trivy report
+  security-events: write   # upload of the CVE scan report
 env:
   IMAGE: ghcr.io/${{ github.repository }}
 jobs:
@@ -45,25 +45,29 @@ jobs:
           tags: kyd-scan:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
-      - name: Trivy scan (fails on fixable critical/high CVEs)
-        uses: aquasecurity/trivy-action@0.28.0
+      # Grype (Anchore) instead of trivy-action: trivy-action tags were hijacked
+      # in March 2026 (CVE-2026-33634). Third-party actions are pinned by commit SHA.
+      - name: CVE report for GitHub Security tab
+        id: scan
+        uses: anchore/scan-action@82049099348cd4edcc94d22cafd8f1e9f8493321 # v7.4.3
         with:
-          image-ref: kyd-scan:latest
-          severity: CRITICAL,HIGH
-          ignore-unfixed: true
-          exit-code: "1"
-      - name: Trivy report for GitHub Security tab
-        if: always()
-        uses: aquasecurity/trivy-action@0.28.0
+          image: kyd-scan:latest
+          output-format: sarif
+          output-file: grype.sarif
+          only-fixed: true
+          fail-build: false
+      - name: CVE gate (fails on fixable critical/high CVEs)
+        uses: anchore/scan-action@82049099348cd4edcc94d22cafd8f1e9f8493321 # v7.4.3
         with:
-          image-ref: kyd-scan:latest
-          format: sarif
-          output: trivy.sarif
-          exit-code: "0"
+          image: kyd-scan:latest
+          output-format: table
+          only-fixed: true
+          severity-cutoff: high
+          fail-build: true
       - uses: github/codeql-action/upload-sarif@v3
         if: always() && github.event_name != 'pull_request'
         with:
-          sarif_file: trivy.sarif
+          sarif_file: grype.sarif
 
       # 2) Multi-arch build and push (not for pull requests)
       - uses: docker/login-action@v3
