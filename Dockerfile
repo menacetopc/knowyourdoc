@@ -1,11 +1,11 @@
 # KnowYourDoc container image
 # Small, non-root, production dependencies only. Built and published by .github/workflows/docker.yml.
-FROM node:22-alpine AS deps
+FROM node:25-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
-FROM node:22-alpine
+FROM node:25-alpine
 LABEL org.opencontainers.image.title="KnowYourDoc" \
       org.opencontainers.image.description="Self-hosted IT knowledge base with privacy check, MFA and Claude MCP connector" \
       org.opencontainers.image.source="https://github.com/menacetopc/knowyourdoc" \
