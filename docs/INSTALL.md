@@ -140,7 +140,7 @@ Zusätzlich gibt es unter **Einstellungen → Backup** einen JSON-Export aller T
 Passwort vergessen oder Handy mit Authenticator verloren und keine Backup-Codes mehr? Ein anderer Admin kann unter **Benutzer → … → Passwort-Link + MFA zurücksetzen** helfen. Gibt es keinen anderen Admin:
 
 ```bash
-docker compose exec app npm run reset-admin -- admin@example.com     # Docker
+docker compose exec app node server/cli.js reset-admin admin@example.com   # Docker
 cd /opt/knowyourdoc && sudo -u knowyourdoc npm run reset-admin -- admin@example.com   # Linux
 ```
 

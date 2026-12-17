@@ -10,8 +10,12 @@ LABEL org.opencontainers.image.title="KnowYourDoc" \
       org.opencontainers.image.description="Self-hosted IT knowledge base with privacy check, MFA and Claude MCP connector" \
       org.opencontainers.image.source="https://github.com/menacetopc/knowyourdoc" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
-# Security updates for the base system at build time
-RUN apk upgrade --no-cache
+# Security updates for the base system at build time. npm, npx and corepack
+# are not needed at runtime: removing them drops their bundled packages
+# (tar, cross-spawn, ...) and with them most image CVE findings.
+RUN apk upgrade --no-cache \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 ENV NODE_ENV=production PORT=3000 DATA_DIR=/data
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
