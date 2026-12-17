@@ -1,0 +1,33 @@
+# For every version tag: a ready-to-upload ZIP for web hosts (Plesk, cPanel, any Node.js hosting)
+# with node_modules included, so nothing has to be built on the server.
+name: Release
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: write
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Build ZIP
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          mkdir -p dist/knowyourdoc
+          cp -r server.js app.cjs package.json package-lock.json server public node_modules README.md LICENSE dist/knowyourdoc/
+          cp -r deploy dist/knowyourdoc/
+          rm -rf dist/knowyourdoc/server/test
+          (cd dist && zip -qr "knowyourdoc-${V}.zip" knowyourdoc)
+          (cd dist && sha256sum "knowyourdoc-${V}.zip" > "knowyourdoc-${V}.zip.sha256")
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp deploy/install.sh dist/install.sh
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 dist/install.sh --generate-notes --title "KnowYourDoc ${GITHUB_REF_NAME}" \
+            || gh release upload "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 dist/install.sh --clobber

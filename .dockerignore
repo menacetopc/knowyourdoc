@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+data
+docs
+deploy
+scripts
+*.md
+!README.md
+.env
+.env.*
+server/test

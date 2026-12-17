@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Einrichtung · KnowYourDoc</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+<main class="auth">
+  <div class="auth-box wide">
+    <div class="auth-brand"><span class="brand-ic"></span><span>KnowYourDoc</span></div>
+    <div class="steps"><span id="s1"></span><span id="s2"></span><span id="s3"></span></div>
+
+    <!-- Waiting for the database (Docker: database container still starting) -->
+    <section id="pWait" hidden>
+      <h1>Datenbank startet<span>.</span></h1>
+      <p class="sub">KnowYourDoc wartet auf die Datenbank und versucht es automatisch weiter. Diese Seite lädt sich selbst neu.</p>
+      <div class="err" id="eWait"></div>
+    </section>
+
+    <!-- Step 0: setup code -->
+    <form id="pCode" hidden>
+      <h1>Willkommen<span>.</span></h1>
+      <p class="sub">Zum Schutz deiner Installation brauchst du zuerst den <b>Setup-Code</b>. Er steht im Server-Log und in der Datei <code>data/setup-code.txt</code> im Programmordner.</p>
+      <div class="field"><label for="code">Setup-Code</label><input class="inp code" id="code" placeholder="XXXX-XXXX-XXXX" maxlength="16" required autocomplete="off"></div>
+      <p class="hint">Docker: <code>docker compose logs app</code> · Linux-Dienst: <code>journalctl -u knowyourdoc</code> · Plesk: Dateimanager → <code>data/setup-code.txt</code></p>
+      <button class="btn p" type="submit">Weiter</button>
+    </form>
+
+    <!-- Step 1: database (only when not configured by environment) -->
+    <form id="pDb" hidden>
+      <h1>Datenbank<span>.</span></h1>
+      <p class="sub">KnowYourDoc speichert alles in PostgreSQL. Lege bei deinem Hoster (z. B. Plesk → Datenbanken) eine leere PostgreSQL-Datenbank mit eigenem Benutzer an und trag die Daten hier ein.</p>
+      <div class="row2"><div class="field"><label for="dbhost">Server</label><input class="inp" id="dbhost" value="localhost" required></div>
+        <div class="field"><label for="dbport">Port</label><input class="inp" id="dbport" value="5432" inputmode="numeric" required></div></div>
+      <div class="field"><label for="dbname">Datenbankname</label><input class="inp" id="dbname" required></div>
+      <div class="field"><label for="dbuser">Benutzer</label><input class="inp" id="dbuser" required autocomplete="off"></div>
+      <div class="field"><label for="dbpw">Passwort</label><input class="inp" id="dbpw" type="password" autocomplete="new-password"></div>
+      <div class="field"><label for="dbssl">Verschlüsselung (SSL)</label><select class="inp" id="dbssl">
+        <option value="">Aus (Datenbank auf demselben Server)</option><option value="verify">An, Zertifikat prüfen</option><option value="insecure">An, Zertifikat nicht prüfen</option></select></div>
+      <div class="err" id="eDb" hidden></div>
+      <button class="btn p" type="submit">Verbindung testen und speichern</button>
+    </form>
+
+    <!-- Step 2: company + admin -->
+    <form id="pSetup" hidden>
+      <h1>Einrichtung<span>.</span></h1>
+      <p class="sub">Noch ein paar Angaben, dann ist deine Wissensdatenbank bereit. Alles lässt sich später in den Einstellungen ändern.</p>
+      <div class="field"><label for="company">Firmen- oder Teamname</label><input class="inp" id="company" placeholder="z. B. Muster IT" required maxlength="80"></div>
+      <div class="field"><label for="url">Adresse der Wissensdatenbank (URL)</label><input class="inp" id="url" placeholder="https://kb.example.com" required>
+        <div class="hint">Wird für Einladungslinks und die Claude-Anbindung verwendet.</div></div>
+      <div class="field"><label for="lang">Sprache</label><select class="inp" id="lang"><option value="de">Deutsch</option><option value="en">English (bald verfügbar)</option></select></div>
+      <h3 style="margin:26px 0 0">Dein Admin-Konto</h3>
+      <div class="field"><label for="aname">Name</label><input class="inp" id="aname" autocomplete="name"></div>
+      <div class="field"><label for="aemail">E-Mail</label><input class="inp" id="aemail" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="apw">Passwort</label><input class="inp" id="apw" type="password" autocomplete="new-password" minlength="12" required>
+        <div class="meter"><i id="meter"></i></div><div class="hint">Mindestens 12 Zeichen. MFA richtest du direkt nach der Einrichtung ein.</div></div>
+      <div class="field"><label for="apw2">Passwort wiederholen</label><input class="inp" id="apw2" type="password" autocomplete="new-password" required></div>
+      <label class="check"><input type="checkbox" id="demo" checked><span><b>Tutorial und Beispielinhalte laden</b><small>Eine Schritt-für-Schritt-Einführung, ein Themenbaum für typische IT-Arbeit und ein paar neutrale Beispiel-Einträge. Kann jederzeit gelöscht werden.</small></span></label>
+      <div class="err" id="eSetup" hidden></div>
+      <button class="btn p" type="submit">Einrichtung abschliessen</button>
+    </form>
+  </div>
+</main>
+<script type="module" src="/setup.js"></script>
+</body>
+</html>
