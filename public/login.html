@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Anmelden · KnowYourDoc</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+<main class="auth">
+  <div class="auth-box" id="box">
+    <div class="auth-brand"><span class="brand-ic"></span><span>KnowYourDoc</span></div>
+
+    <form id="fLogin">
+      <h1>Anmelden<span>.</span></h1>
+      <p class="sub">Mit deinem Konto bei der Wissensdatenbank.</p>
+      <div class="field"><label for="email">E-Mail</label><input class="inp" id="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="pw">Passwort</label><input class="inp" id="pw" type="password" autocomplete="current-password" required></div>
+      <div class="err" id="eLogin" hidden></div>
+      <button class="btn p" type="submit">Anmelden</button>
+      <p class="foot">Passwort vergessen? Ein Admin kann dir unter Einstellungen → Benutzer einen neuen Link erstellen.</p>
+    </form>
+
+    <form id="f2fa" hidden>
+      <h1>Bestätigen<span>.</span></h1>
+      <p class="sub">Gib den 6-stelligen Code aus deiner Authenticator-App ein. Ohne Handy geht auch einer deiner Backup-Codes.</p>
+      <div class="field"><label for="code">Code</label><input class="inp code" id="code" inputmode="text" autocomplete="one-time-code" maxlength="12" required></div>
+      <div class="err" id="e2fa" hidden></div>
+      <button class="btn p" type="submit">Bestätigen</button>
+    </form>
+
+    <form id="fInvite" hidden>
+      <h1>Willkommen<span>.</span></h1>
+      <p class="sub" id="invSub">Lege dein Passwort fest, dann bist du drin.</p>
+      <div class="field"><label for="iname">Dein Name</label><input class="inp" id="iname" autocomplete="name"></div>
+      <div class="field"><label for="ipw">Neues Passwort</label><input class="inp" id="ipw" type="password" autocomplete="new-password" minlength="12" required>
+        <div class="meter"><i id="meter"></i></div><div class="hint">Mindestens 12 Zeichen. Ein Satz aus mehreren Wörtern ist sicher und gut zu merken.</div></div>
+      <div class="field"><label for="ipw2">Passwort wiederholen</label><input class="inp" id="ipw2" type="password" autocomplete="new-password" required></div>
+      <div class="err" id="eInvite" hidden></div>
+      <button class="btn p" type="submit">Passwort speichern</button>
+    </form>
+  </div>
+</main>
+<script type="module" src="/login.js"></script>
+</body>
+</html>

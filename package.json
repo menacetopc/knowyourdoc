@@ -1,0 +1,23 @@
+{
+  "name": "knowyourdoc",
+  "version": "0.1.0",
+  "description": "Self-hosted IT knowledge base with privacy check, setup wizard and Claude MCP connector",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "reset-admin": "node server/cli.js reset-admin",
+    "test": "node --test server/test/*.test.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.13",
+    "hono": "^5.0.3",
+    "pg": "^8.23.1"
+  }
+}

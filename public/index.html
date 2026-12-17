@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KnowYourDoc</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/vendor/fonts/fonts.css">
+<link rel="stylesheet" href="/vendor/toastui-editor.css">
+<link rel="stylesheet" href="/vendor/toastui-editor-dark.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="top">
+  <button class="iconbtn only-m" id="menuBtn" aria-label="Menü"></button>
+  <a class="brand" href="#/"><span class="brand-ic"></span><b id="brandName">KnowYourDoc</b></a>
+  <button class="search-trigger" id="searchBtn"><span class="ic-search"></span><span>Suchen …</span><kbd>Ctrl K</kbd></button>
+  <a class="btn p" id="newBtn" href="#/new"><span class="plus">+</span> Neu</a>
+  <a class="iconbtn" href="#/settings/profile" title="Einstellungen" id="setBtn"></a>
+  <button class="iconbtn avatar" id="userBtn" title="Konto" aria-label="Konto"></button>
+</header>
+<div class="shell">
+  <aside class="side" id="side"></aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div class="palette" id="palette" hidden>
+  <div class="palette-box" role="dialog" aria-label="Suche">
+    <div class="palette-in"><span class="ic-search"></span><input id="pq" placeholder="Einträge, Themen, Tags durchsuchen …" autocomplete="off"><kbd>Esc</kbd></div>
+    <div class="palette-res" id="pres"></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<div class="modal" id="modal" hidden></div>
+<script src="/vendor/vendor.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>

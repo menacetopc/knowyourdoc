@@ -1,0 +1,52 @@
+# KnowYourDoc with PostgreSQL
+#   1. cp .env.example .env   and set DB_PASSWORD
+#   2. docker compose up -d
+#   3. docker compose logs app   -> copy the setup code
+#   4. open http://<server>:3000 and finish the setup wizard
+# Put a reverse proxy with HTTPS in front for anything beyond a test (see docs/INSTALL.md).
+services:
+  app:
+    image: ghcr.io/menacetopc/knowyourdoc:${KYD_VERSION:-latest}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: knowyourdoc
+      DB_USER: knowyourdoc
+      DB_PASSWORD: ${DB_PASSWORD:?Bitte DB_PASSWORD in .env setzen}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+    ports:
+      - "${KYD_BIND:-127.0.0.1}:${KYD_PORT:-3000}:3000"
+    volumes:
+      - kyd-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: knowyourdoc
+      POSTGRES_USER: knowyourdoc
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Bitte DB_PASSWORD in .env setzen}
+    volumes:
+      - kyd-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U knowyourdoc -d knowyourdoc"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  kyd-data:
+  kyd-db:
