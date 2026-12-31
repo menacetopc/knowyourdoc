@@ -16,7 +16,7 @@
     "test": "node --test server/test/*.test.js"
   },
   "dependencies": {
-    "@hono/node-server": "^2.1.13",
+    "@hono/node-server": "^2.2.0",
     "hono": "^5.0.3",
     "pg": "^8.23.1"
   }
